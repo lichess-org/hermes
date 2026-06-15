@@ -7,8 +7,6 @@ services:
   hermes:
     image: ${HERMES_IMAGE:-ghcr.io/lichess-org/hermes:main}
     restart: unless-stopped
-    ports:
-      - "${PORT:-3000}:3000"
     environment:
       APP_URL: ${APP_URL}
       SESSION_SECRET: ${SESSION_SECRET}
@@ -19,10 +17,18 @@ services:
     volumes:
       - hermes-data:/data
     networks:
-      - caddy
+      - frontend
+    labels:
+      - traefik.enable=true
+      - traefik.docker.network=frontend
+      - traefik.http.routers.hermes.rule=Host(`hermes.lichess.app`)
+      - traefik.http.routers.hermes.entrypoints=websecure
+      - traefik.http.routers.hermes.tls=true
+      - traefik.http.routers.hermes.tls.certresolver=myresolver
+      - traefik.http.services.hermes.loadbalancer.server.port=3000
 
 networks:
-  caddy:
+  frontend:
     external: true
 
 volumes:
